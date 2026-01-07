@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 from app.database import SessionLocal
 from app import models, schemas
+from database import get_db
 from agents.rainfall_graph import build_rainfall_graph, AgentState
 from langchain_core.runnables import RunnableConfig
 import logging
@@ -17,22 +18,15 @@ router = APIRouter(prefix="", tags=["user_input"])
 RAIN_GRAPH = build_rainfall_graph()
 
 MODEL_CONFIG = {
-    "models/rainfall_daily_predictor.h5": "models/rainfall_daily_predictor.h5",  # ✅ CORRECT
+    "models/rainfall_daily_predictor.h5": "models/rainfall_daily_predictor.h5",
     "models/rainfall_monthly_predictor.h5": "models/rainfall_monthly_predictor.h5",
     "models/scaler_daily.pkl": "models/scaler_daily.pkl",
     "models/scaler_monthly.pkl": "models/scaler_monthly.pkl",
 }
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
 
 def run_agent_workflow(initial_state: AgentState, graph_config_data: dict):
-    db = SessionLocal()   # ✅ REAL DB SESSION
+    db = SessionLocal()
     try:
         graph_config = RunnableConfig(
             configurable={**graph_config_data, "db": db}
@@ -45,7 +39,7 @@ def run_agent_workflow(initial_state: AgentState, graph_config_data: dict):
             exc_info=True
         )
     finally:
-        db.close()   # ✅ Proper cleanup
+        db.close()
 
 
 

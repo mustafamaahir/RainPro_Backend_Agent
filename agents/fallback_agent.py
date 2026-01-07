@@ -1,4 +1,4 @@
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 from langchain_core.runnables import RunnableConfig
 
 def fallback_agent(state: dict, config: RunnableConfig | None = None) -> Dict[str, Any]:
@@ -24,14 +24,14 @@ def fallback_agent(state: dict, config: RunnableConfig | None = None) -> Dict[st
             "Please ask about **daily** or **monthly** rainfall forecasts for a specific location."
         )
     else:
-        # Generic fallback for unhandled or missing state
+        
         response_text = (
             "I could not process your request due to an uncertain intent or missing parameters. "
             "Please ensure your query clearly specifies a daily or monthly forecast."
         )
         
     
-    # Update the state with the final user-facing response
+    # Update the state with the final response
     updated_state = {
         **state,
         "prediction_interpretation": response_text,

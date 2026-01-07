@@ -1,7 +1,6 @@
 from typing import Optional
 from sqlalchemy.orm import Session
 from app.models import UserQuery
-from app.database import SessionLocal # Import SessionLocal for type hinting/usage if needed
 
 def get_user_query_by_id(db: Session, query_id: int) -> Optional[UserQuery]:
     """
@@ -41,14 +40,3 @@ def save_agent_response(db: Session, query_id: int, response_text: str) -> None:
         print(f"[DB Handler] Successfully saved final response for Query ID {query_id}.")
     else:
         print(f"[DB Handler] WARNING: Could not find Query ID {query_id} to save response.")
-
-# Example usage (Optional, for testing):
-# if __name__ == "__main__":
-#     # This block requires a running database and an existing query
-#     db_session = SessionLocal()
-#     try:
-#         query_1 = get_user_query_by_id(db_session, 1)
-#         print(f"Fetched Query 1: {query_1.query_text if query_1 else 'Not Found'}")
-#         # save_agent_response(db_session, 1, "The rainfall prediction is X mm.")
-#     finally:
-#         db_session.close()

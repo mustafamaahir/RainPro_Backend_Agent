@@ -1,9 +1,8 @@
 # Handles storing and retrieving chatbot responses linked to user queries.
 from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.orm import Session
-from datetime import datetime
 from app.database import get_db
-from app import models, schemas
+from app import models
 
 
 router = APIRouter(prefix="", tags=["Chatbot"])

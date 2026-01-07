@@ -85,9 +85,9 @@ def seed_dummy_data():
                 ),
             ])
             db.commit()
-            print("✅ Dummy forecast data inserted successfully.")
+            print("Dummy forecast data inserted successfully.")
         else:
-            print("✅ Forecast data already exists — skipping dummy insert.")
+            print("Forecast data already exists — skipping dummy insert.")
     finally:
         db.close()
 
@@ -111,14 +111,14 @@ async def startup_event():
     """Start background scheduler for chart updates"""
     global scheduler
     scheduler = start_scheduler()
-    logger.info("✅ Chart update scheduler started")
+    logger.info("Chart update scheduler started")
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """Shutdown scheduler"""
     if scheduler:
         scheduler.shutdown()
-        logger.info("✅ Scheduler shut down")
+        logger.info("Scheduler shut down")
 
 
 @app.api_route("/status", methods=["GET", "HEAD"])

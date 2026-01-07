@@ -1,6 +1,5 @@
 from datetime import datetime
 import requests
-import json
 import logging
 from app import models
 from langchain_core.runnables import RunnableConfig
@@ -27,9 +26,9 @@ def supervisory_agent(state: dict, config=None):
             query_row.response_time = datetime.utcnow()
             query_row.is_completed = True
             db.commit()
-            logger.info(f"✅ Response saved for query_id={query_id}")
+            logger.info(f"Response saved for query_id={query_id}")
     except Exception as e:
-        logger.error(f"❌ Failed to save response: {e}")
+        logger.error(f"Failed to save response: {e}")
         db.rollback()
     
     return state

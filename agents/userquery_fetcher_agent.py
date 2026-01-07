@@ -1,9 +1,5 @@
 import logging
-from fastapi import HTTPException
-from sqlalchemy.orm import Session
 from app import models
-from langchain_core.runnables import RunnableConfig
-from typing import Dict, Any
 
 # ---------------------------------------------------------
 # Logger Setup
@@ -41,7 +37,7 @@ def userquery_fetcher_agent(state: dict, config=None):
         
         logger.info(f"Query retrieved successfully: id={row.id}")
         
-        # Update state with query details (don't overwrite what's already there)
+        # Update state with query details
         return {
             **state,
             "user_query": state.get("user_query") or row.query_text,

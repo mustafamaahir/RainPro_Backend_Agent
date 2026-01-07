@@ -36,21 +36,19 @@ def get_db():
 def init_db():
     """Initializes database tables and confirms connection."""
 
-    print("\n[DB] Attempting to connect to the PostgreSQL database...")
+    print("\n Attempting to connect to the PostgreSQL database...")
 
     try:
         with engine.connect() as connection:
-            # ✅ FIX: wrap SQL with text()
             connection.execute(text("SELECT 1"))
 
-        print("✅ [DB] Database connection to PostgreSQL successful!")
+        print("Database connection to PostgreSQL successful!")
 
     except OperationalError as e:
-        print("❌ [DB] ERROR: Failed to connect to PostgreSQL database.")
+        print("ERROR: Failed to connect to PostgreSQL database.")
         print(f"        Error: {e}")
 
     # Import models (ensures they register with Base)
-    from app import models
 
     # Create tables if not existing
     Base.metadata.create_all(bind=engine)

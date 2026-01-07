@@ -33,7 +33,6 @@ from langchain_core.runnables import RunnableConfig
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-# Default artifact paths (adjust if your project layout differs)
 DEFAULTS = {
     "models/rainfall_daily_predictor.h5": "models/rainfall_daily_predictor.h5",
     "models/rainfall_monthly_predictor.h5": "models/rainfall_monthly_predictor.h5",
@@ -71,7 +70,7 @@ def inverse_transform_prediction(pred_scaled: float, scaler, last_row_scaled: np
         return max(0.0, rainfall_mm)
     except Exception as e:
         logger.exception("Failed during inverse_transform_prediction: %s", e)
-        # Return 0 on failure (safe fallback)
+        # Return 0 on failure to avoid breaking the loop
         return 0.0
 
 
@@ -79,16 +78,16 @@ def model_prediction_agent(state: Dict[str, Any], config: RunnableConfig | None 
     """
     Main agent invoked by LangGraph.
     """
-    logger.info("🚀 model_prediction_agent started")
+    logger.info("model_prediction_agent started")
     
     try:
         # Basic validation
         intent = state.get("intent") or {}
         mode = intent.get("mode", "daily").lower()
-        logger.info(f"📋 Mode detected: {mode}")
+        logger.info(f"Mode detected: {mode}")
         
         if mode not in ("daily", "monthly"):
-            logger.error(f"❌ Invalid mode: {mode}")
+            logger.error(f"Invalid mode: {mode}")
             return {**state, "error": f"Invalid intent mode '{mode}'."}
 
         # Preprocessed inputs
@@ -97,10 +96,10 @@ def model_prediction_agent(state: Dict[str, Any], config: RunnableConfig | None 
         final_features = state.get("final_features")
         scaled = state.get("scaled")
 
-        logger.info(f"📊 Data check - window: {window is not None}, X_input: {X_input is not None}, final_features: {final_features is not None}, scaled: {scaled is not None}")
+        logger.info(f"Data check - window: {window is not None}, X_input: {X_input is not None}, final_features: {final_features is not None}, scaled: {scaled is not None}")
 
         if window is None or X_input is None or final_features is None or scaled is None:
-            logger.error("❌ Missing preprocessed data!")
+            logger.error("Missing preprocessed data!")
             return {**state, "error": "Missing required preprocessed data in state"}
 
         # Resolve model and scaler paths from config
@@ -109,34 +108,34 @@ def model_prediction_agent(state: Dict[str, Any], config: RunnableConfig | None 
         daily_scaler_path = _get_config_value(config, "models/scaler_daily.pkl")
         monthly_scaler_path = _get_config_value(config, "models/scaler_monthly.pkl")
 
-        logger.info(f"📁 Model path: {daily_model_path if mode == 'daily' else monthly_model_path}")
+        logger.info(f"Model path: {daily_model_path if mode == 'daily' else monthly_model_path}")
 
         # latitude = intent.get("latitude", 6.5833)
         # longitude = intent.get("longitude", 3.983)
 
         if mode == "daily":
-            logger.info("🌤️ Starting DAILY prediction...")
+            logger.info("Starting DAILY prediction...")
             
             # Load artifacts
             try:
                 logger.info(f"Loading model from: {daily_model_path}")
                 model = load_model(daily_model_path, compile=False)
-                logger.info("✅ Model loaded successfully")
+                logger.info("Model loaded successfully")
             except Exception as e:
-                logger.exception("❌ Failed to load daily model from %s: %s", daily_model_path, e)
+                logger.exception("Failed to load daily model from %s: %s", daily_model_path, e)
                 return {**state, "error": f"Failed to load daily model: {e}"}
 
             try:
                 logger.info(f"Loading scaler from: {daily_scaler_path}")
                 scaler = joblib.load(daily_scaler_path)
-                logger.info("✅ Scaler loaded successfully")
+                logger.info("Scaler loaded successfully")
             except Exception as e:
-                logger.exception("❌ Failed to load daily scaler from %s: %s", daily_scaler_path, e)
+                logger.exception("Failed to load daily scaler from %s: %s", daily_scaler_path, e)
                 return {**state, "error": f"Failed to load daily scaler: {e}"}
 
             forecasts = []
             days = int(intent.get("days", 7))
-            logger.info(f"🔢 Forecasting for {days} days")
+            logger.info(f"Forecasting for {days} days")
 
             # Ensure shapes are correct
             last_row_scaled = np.array(scaled[-1:]).reshape(1, -1)
@@ -202,28 +201,28 @@ def model_prediction_agent(state: Dict[str, Any], config: RunnableConfig | None 
 
         # MONTHLY mode
         elif mode == "monthly":
-            logger.info("📅 Starting MONTHLY prediction...")
+            logger.info("Starting MONTHLY prediction...")
             
             # Load artifacts
             try:
                 logger.info(f"Loading model from: {monthly_model_path}")
                 model = load_model(monthly_model_path, compile=False)
-                logger.info("✅ Model loaded successfully")
+                logger.info("Model loaded successfully")
             except Exception as e:
-                logger.exception("❌ Failed to load monthly model from %s: %s", monthly_model_path, e)
+                logger.exception("Failed to load monthly model from %s: %s", monthly_model_path, e)
                 return {**state, "error": f"Failed to load monthly model: {e}"}
 
             try:
                 logger.info(f"Loading scaler from: {monthly_scaler_path}")
                 scaler = joblib.load(monthly_scaler_path)
-                logger.info("✅ Scaler loaded successfully")
+                logger.info("Scaler loaded successfully")
             except Exception as e:
-                logger.exception("❌ Failed to load monthly scaler from %s: %s", monthly_scaler_path, e)
+                logger.exception("Failed to load monthly scaler from %s: %s", monthly_scaler_path, e)
                 return {**state, "error": f"Failed to load monthly scaler: {e}"}
 
             forecasts = []
             months = int(intent.get("months", 1))
-            logger.info(f"🔢 Forecasting for {months} months")
+            logger.info(f"Forecasting for {months} months")
 
             # Ensure shapes are correct
             last_row_scaled = np.array(scaled[-1:]).reshape(1, -1)

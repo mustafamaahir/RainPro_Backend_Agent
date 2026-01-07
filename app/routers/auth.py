@@ -3,18 +3,12 @@
 
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
-from app.database import SessionLocal
 from app import models, schemas
+from database import get_db
+
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @router.post("/signup", status_code=201)

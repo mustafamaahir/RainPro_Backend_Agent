@@ -27,7 +27,7 @@ def generate_weekly_forecast():
     Posts directly to /daily_forecast endpoint.
     """
     try:
-        logger.info("🔄 Starting scheduled weekly forecast for chart...")
+        logger.info("Starting scheduled weekly forecast for chart...")
         
         db = SessionLocal()
         # Minimal state - just what's needed for predictions
@@ -51,17 +51,17 @@ def generate_weekly_forecast():
         }
         
         # Run the simplified workflow
-        logger.info("🤖 Running forecast workflow...")
+        logger.info("Running forecast workflow...")
         result = FORECAST_GRAPH.invoke(initial_state)
         
         if result.get("forecast_published"):
-            logger.info(f"✅ Weekly chart updated successfully!")
-            logger.info(f"📊 Forecasts: {result.get('forecasts')}")
+            logger.info(f"Weekly chart updated successfully!")
+            logger.info(f"Forecasts: {result.get('forecasts')}")
         else:
-            logger.error(f"❌ Weekly forecast failed: {result.get('error', 'Unknown error')}")
+            logger.error(f"Weekly forecast failed: {result.get('error', 'Unknown error')}")
     
     except Exception as e:
-        logger.exception(f"❌ Error in scheduled weekly forecast: {e}")
+        logger.exception(f"Error in scheduled weekly forecast: {e}")
 
 
 def generate_monthly_forecast():
@@ -71,7 +71,7 @@ def generate_monthly_forecast():
     Posts directly to /monthly_forecast endpoint.
     """
     try:
-        logger.info("🔄 Starting scheduled monthly forecast for chart...")
+        logger.info("Starting scheduled monthly forecast for chart...")
         db = SessionLocal()
         
         # Minimal state - just what's needed for predictions
@@ -97,17 +97,17 @@ def generate_monthly_forecast():
         }
         
         # Run the simplified workflow
-        logger.info("🤖 Running forecast workflow...")
+        logger.info("Running forecast workflow...")
         result = FORECAST_GRAPH.invoke(initial_state)
         
         if result.get("forecast_published"):
-            logger.info(f"✅ Monthly chart updated successfully!")
-            logger.info(f"📊 Forecasts: {result.get('monthly_forecasts')}")
+            logger.info(f"Monthly chart updated successfully!")
+            logger.info(f"Forecasts: {result.get('monthly_forecasts')}")
         else:
-            logger.error(f"❌ Monthly forecast failed: {result.get('error', 'Unknown error')}")
+            logger.error(f"Monthly forecast failed: {result.get('error', 'Unknown error')}")
     
     except Exception as e:
-        logger.exception(f"❌ Error in scheduled monthly forecast: {e}")
+        logger.exception(f"Error in scheduled monthly forecast: {e}")
 
 
 def start_scheduler():
@@ -140,8 +140,8 @@ def start_scheduler():
     scheduler.add_job(generate_monthly_forecast, id='startup_monthly')
     
     scheduler.start()
-    logger.info("✅ Forecast scheduler started")
-    logger.info("📅 Weekly forecasts: Every Sunday at 11:00 AM")
-    logger.info("📅 Monthly forecasts: 1st of each month at 12:00 AM")
+    logger.info("Forecast scheduler started")
+    logger.info("Weekly forecasts: Every Sunday at 11:00 AM")
+    logger.info("Monthly forecasts: 1st of each month at 12:00 AM")
     
     return scheduler

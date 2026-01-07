@@ -30,7 +30,7 @@ def post_daily_forecast(items: schemas.ForecastList, db: Session = Depends(get_d
     """
     items_list = items.root
 
-    # ✅ Use dummy data if nothing or invalid data is provided
+    # Use dummy data if nothing or invalid data is provided
     if not items_list or not isinstance(items_list, list) or len(items_list) == 0:
         items_list = [
                 {"date": "2025-11-23", "rainfall": 14},
@@ -48,7 +48,7 @@ def post_daily_forecast(items: schemas.ForecastList, db: Session = Depends(get_d
         # raise HTTPException(status_code=400, detail="Expected 7 daily forecast items")
         pass
 
-    # ✅ Safely handle dict or Pydantic objects
+    # Safely handle dict or Pydantic objects
     payload_text = json.dumps([it if isinstance(it, dict) else it.dict() for it in items_list])
 
     row = models.Forecast(
@@ -76,12 +76,12 @@ def get_daily_forecast(user_id: int = Query(...), db: Session = Depends(get_db))
     - Retrieves the most recent 'daily' forecast.
     - Converts dates to day names (Sun–Sat).
     """
-    # ✅ Validate user exists
+    # Validate user exists
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    # ✅ Get the most recent daily forecast
+    # Get the most recent daily forecast
     row = (
         db.query(models.Forecast)
         .filter(models.Forecast.forecast_type == "daily")
@@ -91,7 +91,7 @@ def get_daily_forecast(user_id: int = Query(...), db: Session = Depends(get_db))
     if not row:
         raise HTTPException(status_code=404, detail="No daily forecast available")
 
-    # ✅ Parse stored forecast data
+    # Parse stored forecast data
     try:
         data = json.loads(row.forecast_data)
         if not isinstance(data, list) or len(data) == 0:
@@ -99,7 +99,7 @@ def get_daily_forecast(user_id: int = Query(...), db: Session = Depends(get_db))
     except Exception:
         raise HTTPException(status_code=500, detail="Stored forecast data is corrupted or invalid")
 
-    # ✅ Convert dates → day names (Sun–Sat)
+    # Convert dates → day names (Sun–Sat)
     formatted_data = []
     for item in data:
         date_str = item.get("date")
@@ -131,7 +131,7 @@ def post_monthly_forecast(items: schemas.ForecastList, db: Session = Depends(get
     """
     items_list = items.root
 
-    # ✅ Use dummy data if nothing or invalid data is provided
+    # Use dummy data if nothing or invalid data is provided
     if not items_list or not isinstance(items_list, list) or len(items_list) == 0:
         items_list = [
                 {"date": "2025-11-30", "rainfall": 10},
@@ -145,7 +145,7 @@ def post_monthly_forecast(items: schemas.ForecastList, db: Session = Depends(get
         # raise HTTPException(status_code=400, detail="Expected 3 monthly forecast items")
         pass
 
-    # ✅ Safely serialize whether dicts or Pydantic models
+    # Safely serialize whether dicts or Pydantic models
     payload_text = json.dumps([it if isinstance(it, dict) else it.dict() for it in items_list])
 
     row = models.Forecast(
@@ -172,12 +172,12 @@ def get_monthly_forecast(user_id: int = Query(...), db: Session = Depends(get_db
     - Retrieves the most recent monthly forecast.
     - Converts dates to month names (e.g. Oct, Nov, Dec).
     """
-    # ✅ Validate user exists
+    # Validate user exists
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    # ✅ Get the most recent monthly forecast
+    # Get the most recent monthly forecast
     row = (
         db.query(models.Forecast)
         .filter(models.Forecast.forecast_type == "monthly")
@@ -187,7 +187,7 @@ def get_monthly_forecast(user_id: int = Query(...), db: Session = Depends(get_db
     if not row:
         raise HTTPException(status_code=404, detail="No monthly forecast available")
 
-    # ✅ Parse stored JSON
+    # Parse stored JSON
     try:
         data = json.loads(row.forecast_data)
         if not isinstance(data, list) or len(data) == 0:
@@ -195,7 +195,7 @@ def get_monthly_forecast(user_id: int = Query(...), db: Session = Depends(get_db
     except Exception:
         raise HTTPException(status_code=500, detail="Stored forecast data is corrupted or invalid")
 
-    # ✅ Convert date → month abbreviation (Jan–Dec)
+    # Convert date → month abbreviation (Jan–Dec)
     formatted_data = []
     for item in data:
         date_str = item.get("date")
